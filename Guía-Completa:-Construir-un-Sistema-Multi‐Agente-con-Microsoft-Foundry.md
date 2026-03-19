@@ -1,147 +1,4 @@
-<html>
-<body>
-<!--StartFragment--><html><head></head><body><h1>🏗️ Guía Completa: Construir un Sistema Multi-Agente con Microsoft Foundry</h1>
-<h2>Un caso de uso innovador, paso a paso, para alguien que empieza desde cero</h2>
-<hr>
-<h2>📋 Índice</h2>
-<ol>
-<li><a href="https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#1-qu%C3%A9-vamos-a-construir">¿Qué vamos a construir?</a></li>
-<li><a href="https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#2-conceptos-clave">Conceptos que necesitas entender (explicados sin jerga)</a></li>
-<li><a href="https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#3-prerrequisitos">Lo que necesitas antes de empezar</a></li>
-<li><a href="https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#4-crear-espacio-de-trabajo">Crear tu espacio de trabajo en Foundry</a></li>
-<li><a href="https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#5-dise%C3%B1ar-agentes">Diseñar los agentes especializados</a></li>
-<li><a href="https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#6-conectar-herramientas">Conectar los agentes con herramientas (MCP y A2A)</a></li>
-<li><a href="https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#7-workflow-visual">Construir el workflow visual multi-agente</a></li>
-<li><a href="https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#8-human-in-the-loop">Añadir Human-in-the-Loop (aprobación humana)</a></li>
-<li><a href="https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#9-protocolo-a2a">Conectar con agentes externos vía protocolo A2A</a></li>
-<li><a href="https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#10-voice-live">Activar Voice Live (voz en tiempo real)</a></li>
-<li><a href="https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#11-observabilidad">Observabilidad: ver qué hace tu sistema por dentro</a></li>
-<li><a href="https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#12-paquetizar">Cómo paquetizar esto para venderlo a otras empresas</a></li>
-<li><a href="https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#13-resumen">Resumen de todas las funcionalidades tocadas</a></li>
-<li><a href="https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#14-recursos">Recursos y enlaces</a></li>
-</ol>
-<hr>
-<h2>1. ¿Qué vamos a construir?</h2>
-<h3>El caso de uso: "Asistente Inteligente de Onboarding de Empleados"</h3>
-<p>Imagina que una empresa contrata a 50 personas nuevas cada mes. El proceso de onboarding requiere coordinar IT (crear cuentas, dar accesos), RRHH (contratos, beneficios, formación), Facilities (asignar puesto, tarjeta de acceso) y el manager directo (plan de trabajo, mentor).</p>
-<p>Hoy, todo esto se hace con emails, tickets manuales y hojas de Excel. Es lento, propenso a errores, y la experiencia del nuevo empleado es caótica.</p>
-<p><strong>Nuestra solución</strong>: Un sistema de agentes de IA donde cada departamento tiene su propio agente especializado, y un agente orquestador coordina todo el proceso automáticamente. El nuevo empleado (o RRHH) simplemente habla con el sistema — incluso por voz — y todo se ejecuta en paralelo.</p>
-<h3>¿Por qué este caso es innovador y paquetizable?</h3>
-<ul>
-<li><strong>Toda empresa del mundo hace onboarding</strong>. Es un problema universal.</li>
-<li><strong>Es multi-departamental</strong>, lo que obliga a usar múltiples agentes que se coordinan.</li>
-<li><strong>Requiere aprobación humana</strong> en ciertos pasos (firma de contrato, accesos de seguridad), lo que demuestra Human-in-the-Loop.</li>
-<li><strong>Se puede conectar con sistemas externos</strong> (SAP, ServiceNow, Workday) via protocolo A2A, demostrando interoperabilidad.</li>
-<li><strong>La voz es natural</strong> para el nuevo empleado que pregunta "¿Ya tengo mi portátil?" mientras camina por la oficina.</li>
-<li><strong>Es replicable</strong>: cambias las instrucciones y herramientas, y sirve para cualquier empresa.</li>
-</ul>
-<h3>Arquitectura del sistema</h3>
-<pre><code>                    ┌─────────────────────┐
-                    │   EMPLEADO NUEVO    │
-                    │  (chat, voz, Teams) │
-                    └─────────┬───────────┘
-                              │
-                    ┌─────────▼───────────┐
-                    │  AGENTE ORQUESTADOR │ ← Coordina todo el proceso
-                    │   (Workflow Agent)  │
-                    └──┬───┬───┬───┬──────┘
-                       │   │   │   │
-          ┌────────────┘   │   │   └────────────┐
-          │                │   │                │
-    ┌─────▼─────┐  ┌──────▼───▼──┐  ┌──────────▼────┐  ┌──────────┐
-    │ Agente IT │  │ Agente RRHH │  │ Agente Facil. │  │ Agente   │
-    │           │  │             │  │               │  │ Externo  │
-    │ • Cuentas │  │ • Contrato  │  │ • Puesto      │  │ (A2A)    │
-    │ • Accesos │  │ • Beneficios│  │ • Tarjeta     │  │ SAP/     │
-    │ • Equipos │  │ • Formación │  │ • Parking     │  │ Workday  │
-    └───────────┘  └─────────────┘  └───────────────┘  └──────────┘
-</code></pre>
-<hr>
-<h2>2. Conceptos clave (explicados sin jerga técnica)</h2>
-<p>Antes de tocar nada, necesitas entender 8 conceptos. Aquí van explicados como si estuvieras en una cafetería:</p>
-<h3>¿Qué es un Agente de IA?</h3>
-<p>Es un programa que puede <strong>pensar, decidir y actuar</strong>. A diferencia de un chatbot simple que solo responde preguntas, un agente puede:</p>
-<ul>
-<li>Leer un email y decidir qué hacer con él</li>
-<li>Llamar a otros sistemas para obtener o cambiar datos</li>
-<li>Coordinar con otros agentes</li>
-<li>Pedir aprobación a un humano cuando algo es delicado</li>
-</ul>
-<p><strong>Ejemplo</strong>: Le dices "Prepara el onboarding de María García, que empieza el lunes como diseñadora". El agente no solo responde "ok", sino que lanza las acciones: crea la cuenta de email, solicita el portátil, genera el contrato, y reserva un puesto.</p>
-<h3>¿Qué es Microsoft Foundry?</h3>
-<p>Es la "fábrica de agentes" de Microsoft. Un sitio web (ai.azure.com) donde puedes:</p>
-<ul>
-<li>Crear agentes sin escribir código (arrastrando cajitas)</li>
-<li>O con código (Python, C#, etc.)</li>
-<li>Conectarlos entre sí</li>
-<li>Ver qué están haciendo en tiempo real</li>
-<li>Desplegarlos de forma segura</li>
-</ul>
-<p>Piensa en Foundry como un taller donde construyes, pruebas y gestionas tus agentes.</p>
-<h3>¿Qué es un Workflow (flujo de trabajo)?</h3>
-<p>Es el <strong>mapa</strong> que dice en qué orden trabajan los agentes. Por ejemplo:</p>
-<ol>
-<li>Primero el agente de RRHH genera el contrato</li>
-<li>Luego espera a que el empleado lo firme (Human-in-the-Loop)</li>
-<li>En paralelo, el agente de IT crea las cuentas y el de Facilities reserva el puesto</li>
-<li>Cuando todo está listo, el orquestador notifica al manager</li>
-</ol>
-<p>En Foundry puedes diseñar este workflow <strong>visualmente</strong> (arrastrando cajas) o en <strong>código YAML</strong>.</p>
-<h3>¿Qué es el protocolo A2A (Agent-to-Agent)?</h3>
-<p>Es un <strong>idioma estándar</strong> que permite que agentes de diferentes empresas o plataformas hablen entre sí. Es como el inglés de los agentes: no importa si un agente fue construido con Microsoft, Google, o LangChain — si ambos "hablan" A2A, pueden colaborar.</p>
-<p><strong>Ejemplo</strong>: Tu agente de onboarding puede llamar a un agente de SAP SuccessFactors que está en otra empresa/plataforma para verificar datos del nuevo empleado.</p>
-<h3>¿Qué es MCP (Model Context Protocol)?</h3>
-<p>Si A2A es el idioma entre agentes, <strong>MCP</strong> es el idioma entre un agente y sus herramientas. Permite que un agente se conecte a bases de datos, APIs, SharePoint, Slack, etc. de forma estandarizada. Foundry tiene acceso a más de 1,400 conectores MCP.</p>
-<h3>¿Qué es Human-in-the-Loop (HITL)?</h3>
-<p>Es cuando el agente <strong>se detiene y espera</strong> la aprobación de un humano antes de continuar. No todo debe ser automático — firmar un contrato, dar acceso a sistemas de seguridad, o aprobar una compra requieren que una persona diga "sí, adelante".</p>
-<h3>¿Qué es Voice Live?</h3>
-<p>Es la tecnología que permite que tu agente <strong>hable y escuche</strong> en tiempo real. El empleado nuevo puede llamar y preguntar "¿Ya me asignaron portátil?" y el agente le responde hablando, igual que una persona.</p>
-<h3>¿Qué es Observabilidad?</h3>
-<p>Es poder ver <strong>exactamente</strong> qué hizo tu sistema: qué agente se activó, qué herramientas llamó, cuánto tardó, qué decidió y por qué. Es como tener cámaras de seguridad dentro de tu sistema de IA.</p>
-<hr>
-<h2>3. Prerrequisitos</h2>
-<h3>Lo que necesitas (sin experiencia previa)</h3>
-
-Qué necesitas | Cómo conseguirlo | Coste
--- | -- | --
-Cuenta de Microsoft Azure | Ve a azure.microsoft.com y crea una cuenta | Gratis los primeros 30 días con 200$ de crédito
-Navegador web moderno | Chrome, Edge, Firefox (ya lo tienes) | Gratis
-Micrófono (para probar voz) | El de tu portátil sirve | Ya lo tienes
-Python 3.10+ (opcional, solo si quieres código) | python.org/downloads | Gratis
-Visual Studio Code (opcional, solo si quieres código) | code.visualstudio.com | Gratis
-
-
-<hr>
-<h2>14. Recursos y enlaces</h2>
-<h3>Documentación oficial</h3>
-<ul>
-<li><strong>Portal de Foundry</strong>: <a href="https://ai.azure.com/">ai.azure.com</a></li>
-<li><strong>Quickstart de agentes</strong>: <a href="https://learn.microsoft.com/azure/foundry/agents/quickstart">learn.microsoft.com/azure/foundry/agents/quickstart</a></li>
-<li><strong>Workflow multi-agente blog</strong>: <a href="https://devblogs.microsoft.com/foundry/introducing-multi-agent-workflows-in-foundry-agent-service/">devblogs.microsoft.com/foundry/introducing-multi-agent-workflows</a></li>
-<li><strong>A2A en Foundry</strong>: <a href="https://learn.microsoft.com/azure/foundry/agents/how-to/tools/agent-to-agent">learn.microsoft.com/azure/foundry/agents/how-to/tools/agent-to-agent</a></li>
-<li><strong>Voice Live quickstart</strong>: <a href="https://learn.microsoft.com/azure/ai-services/speech-service/voice-live-agents-quickstart">learn.microsoft.com/azure/ai-services/speech-service/voice-live-agents-quickstart</a></li>
-<li><strong>Agent Framework GitHub</strong>: <a href="https://github.com/microsoft/agent-framework">github.com/microsoft/agent-framework</a></li>
-<li><strong>Voice Live samples</strong>: <a href="https://github.com/microsoft-foundry/voicelive-samples">github.com/microsoft-foundry/voicelive-samples</a></li>
-</ul>
-<h3>Formación gratuita</h3>
-<ul>
-<li><strong>AI Agents for Beginners</strong> (curso de Microsoft)</li>
-<li><strong>AI Builder's Guide to Agent Development</strong> (whitepaper)</li>
-<li><strong>Discord de Microsoft AI</strong> (comunidad de 25,000+ desarrolladores)</li>
-</ul>
-<h3>Estado actual (marzo 2026)</h3>
-<ul>
-<li>Foundry Agent Service: <strong>GA (disponibilidad general)</strong> ✅</li>
-<li>Workflows multi-agente: <strong>Public Preview</strong> 🔶</li>
-<li>Voice Live: <strong>Public Preview</strong> 🔶</li>
-<li>A2A Tool: <strong>Public Preview</strong> 🔶</li>
-<li>Evaluaciones: <strong>GA</strong> ✅</li>
-<li>Hosted Agents: <strong>Preview</strong> 🔶</li>
-</ul>
-<hr>
-<p><em>Documento generado con Claude · Marzo 2026 · Basado en documentación oficial de Microsoft Foundry</em></p></body></html><!--EndFragment-->
-</body>
-</html># 🏗️ Guía Completa: Construir un Sistema Multi-Agente con Microsoft Foundry
+# 🏗️ Guía Completa: Construir un Sistema Multi-Agente con Microsoft Foundry
 
 ## Un caso de uso innovador, paso a paso, para alguien que empieza desde cero
 
@@ -149,20 +6,20 @@ Visual Studio Code (opcional, solo si quieres código) | code.visualstudio.com |
 
 ## 📋 Índice
 
-1. [[¿Qué vamos a construir?](https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#1-qu%C3%A9-vamos-a-construir)](#1-qué-vamos-a-construir)
-2. [[Conceptos que necesitas entender (explicados sin jerga)](https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#2-conceptos-clave)](#2-conceptos-clave)
-3. [[Lo que necesitas antes de empezar](https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#3-prerrequisitos)](#3-prerrequisitos)
-4. [[Crear tu espacio de trabajo en Foundry](https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#4-crear-espacio-de-trabajo)](#4-crear-espacio-de-trabajo)
-5. [[Diseñar los agentes especializados](https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#5-dise%C3%B1ar-agentes)](#5-diseñar-agentes)
-6. [[Conectar los agentes con herramientas (MCP y A2A)](https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#6-conectar-herramientas)](#6-conectar-herramientas)
-7. [[Construir el workflow visual multi-agente](https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#7-workflow-visual)](#7-workflow-visual)
-8. [[Añadir Human-in-the-Loop (aprobación humana)](https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#8-human-in-the-loop)](#8-human-in-the-loop)
-9. [[Conectar con agentes externos vía protocolo A2A](https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#9-protocolo-a2a)](#9-protocolo-a2a)
-10. [[Activar Voice Live (voz en tiempo real)](https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#10-voice-live)](#10-voice-live)
-11. [[Observabilidad: ver qué hace tu sistema por dentro](https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#11-observabilidad)](#11-observabilidad)
-12. [[Cómo paquetizar esto para venderlo a otras empresas](https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#12-paquetizar)](#12-paquetizar)
-13. [[Resumen de todas las funcionalidades tocadas](https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#13-resumen)](#13-resumen)
-14. [[Recursos y enlaces](https://claude.ai/chat/b4077571-b79f-4112-8772-75daa28184c8#14-recursos)](#14-recursos)
+1. [¿Qué vamos a construir?](#1-qué-vamos-a-construir)
+2. [Conceptos que necesitas entender (explicados sin jerga)](#2-conceptos-clave)
+3. [Lo que necesitas antes de empezar](#3-prerrequisitos)
+4. [Crear tu espacio de trabajo en Foundry](#4-crear-espacio-de-trabajo)
+5. [Diseñar los agentes especializados](#5-diseñar-agentes)
+6. [Conectar los agentes con herramientas (MCP y A2A)](#6-conectar-herramientas)
+7. [Construir el workflow visual multi-agente](#7-workflow-visual)
+8. [Añadir Human-in-the-Loop (aprobación humana)](#8-human-in-the-loop)
+9. [Conectar con agentes externos vía protocolo A2A](#9-protocolo-a2a)
+10. [Activar Voice Live (voz en tiempo real)](#10-voice-live)
+11. [Observabilidad: ver qué hace tu sistema por dentro](#11-observabilidad)
+12. [Cómo paquetizar esto para venderlo a otras empresas](#12-paquetizar)
+13. [Resumen de todas las funcionalidades tocadas](#13-resumen)
+14. [Recursos y enlaces](#14-recursos)
 
 ---
 
@@ -836,13 +693,13 @@ Para cada nuevo cliente, solo necesitas:
 ## 14. Recursos y enlaces
 
 ### Documentación oficial
-- **Portal de Foundry**: [[ai.azure.com](https://ai.azure.com/)](https://ai.azure.com)
-- **Quickstart de agentes**: [[learn.microsoft.com/azure/foundry/agents/quickstart](https://learn.microsoft.com/azure/foundry/agents/quickstart)](https://learn.microsoft.com/azure/foundry/agents/quickstart)
-- **Workflow multi-agente blog**: [[devblogs.microsoft.com/foundry/introducing-multi-agent-workflows](https://devblogs.microsoft.com/foundry/introducing-multi-agent-workflows-in-foundry-agent-service/)](https://devblogs.microsoft.com/foundry/introducing-multi-agent-workflows-in-foundry-agent-service/)
-- **A2A en Foundry**: [[learn.microsoft.com/azure/foundry/agents/how-to/tools/agent-to-agent](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/agent-to-agent)](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/agent-to-agent)
-- **Voice Live quickstart**: [[learn.microsoft.com/azure/ai-services/speech-service/voice-live-agents-quickstart](https://learn.microsoft.com/azure/ai-services/speech-service/voice-live-agents-quickstart)](https://learn.microsoft.com/azure/ai-services/speech-service/voice-live-agents-quickstart)
-- **Agent Framework GitHub**: [[github.com/microsoft/agent-framework](https://github.com/microsoft/agent-framework)](https://github.com/microsoft/agent-framework)
-- **Voice Live samples**: [[github.com/microsoft-foundry/voicelive-samples](https://github.com/microsoft-foundry/voicelive-samples)](https://github.com/microsoft-foundry/voicelive-samples)
+- **Portal de Foundry**: [ai.azure.com](https://ai.azure.com)
+- **Quickstart de agentes**: [learn.microsoft.com/azure/foundry/agents/quickstart](https://learn.microsoft.com/azure/foundry/agents/quickstart)
+- **Workflow multi-agente blog**: [devblogs.microsoft.com/foundry/introducing-multi-agent-workflows](https://devblogs.microsoft.com/foundry/introducing-multi-agent-workflows-in-foundry-agent-service/)
+- **A2A en Foundry**: [learn.microsoft.com/azure/foundry/agents/how-to/tools/agent-to-agent](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/agent-to-agent)
+- **Voice Live quickstart**: [learn.microsoft.com/azure/ai-services/speech-service/voice-live-agents-quickstart](https://learn.microsoft.com/azure/ai-services/speech-service/voice-live-agents-quickstart)
+- **Agent Framework GitHub**: [github.com/microsoft/agent-framework](https://github.com/microsoft/agent-framework)
+- **Voice Live samples**: [github.com/microsoft-foundry/voicelive-samples](https://github.com/microsoft-foundry/voicelive-samples)
 
 ### Formación gratuita
 - **AI Agents for Beginners** (curso de Microsoft)
